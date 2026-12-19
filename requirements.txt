@@ -8,4 +8,4 @@ pypdf==5.1.0
 faiss-cpu==1.8.0
 psutil==6.1.0
 supabase==2.0.0
-gunicorn==23.0.0
+python-dotenv==1.0.1

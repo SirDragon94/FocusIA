@@ -1,49 +1,30 @@
-# FocusIA - Render + Supabase
+# FocusIA - Locale su PC
 
-Assistente AI evolutivo leggero deployato su Render free tier con backend Supabase.
+Assistente AI evolutivo eseguito localmente sul PC, senza Render.
 
 - Frontend: Dashboard con chat, timer Pomodoro, task, upload PDF
-- Backend: Flask + Supabase (database Postgres)
-- AI: API OpenAI + Hugging Face fallback
+- Backend: Flask locale + Supabase (database Postgres)
+- AI: API OpenAI/Groq + Hugging Face fallback
 - Evoluzione: Prompt evolution, feedback loop, curiosity learning
+- Hardware consigliato: 16 GB RAM; GPU 8 GB pronta per modelli locali futuri (es. Ollama)
 
-Env vars necessarie:
-- OPENAI_API_KEY
-- HUGGINGFACE_TOKEN
-- SUPABASE_URL
-- SUPABASE_KEY
+## Avvio su Windows
 
-## Requisiti
+1. Installa Python 3.11 o 3.12.
+2. Copia `.env.example` in `.env` e inserisci le tue chiavi.
+3. Doppio clic su `avvia_focusia.bat`.
+4. Apri http://127.0.0.1:5000
 
-- Python 3.9+
-- Librerie elencate in `requirements.txt`:
-  - Flask
-  - Transformers
-  - Sentence-Transformers
-  - Torch
-  - Requests
-  - BeautifulSoup4
-  - Googlesearch-python
-  - Wikipedia-api
-  - Numpy
-  - Schedule
-  - pypdf
+In alternativa:
 
-## Installazione locale
+```bat
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
 
-1. Clona il repository:
-   ```bash
-   git clone https://github.com/SirDragon94/FocusIA.git
-   cd FocusIA
-   ```
-2. Installa le dipendenze:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Avvia l'applicazione:
-   ```bash
-   python app.py
-   ```
+Variabili ambiente: `OPENAI_API_KEY`, `HUGGINGFACE_TOKEN`, `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`, `FOCUSIA_HOST`, `FOCUSIA_PORT`.
 
 ## Copyright
 

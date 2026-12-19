@@ -1,8 +1,11 @@
 """
-FocusIA - Optimized Self-Evolving AI for Render Free Tier with Supabase
+FocusIA - Self-Evolving AI locale su PC con Supabase
 Copyright (C) 2025 Xhulio Guranjaku
 """
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 import threading
 import requests
 from bs4 import BeautifulSoup
@@ -32,7 +35,7 @@ wikipedia.set_lang("it")
 UPLOAD_FOLDER = 'uploads'
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 context_memory = deque(maxlen=10)
 context_lock = threading.Lock()
 index = None
@@ -77,9 +80,13 @@ def update_rag_index(new_chunks):
     index.add(embeddings)
     knowledge_chunks.extend(new_chunks)
 
-# Retrieve RAG (disabilitato per RAM)
+# Retrieve RAG locale: il PC ha RAM sufficiente per indice e ricerca
 def retrieve_relevant_chunks(query, top_k=2):
-    return []  # RAG disabilitato per ridurre consumo RAM
+    if index is None or not knowledge_chunks:
+        return []
+    query_embedding = np.array([get_embedding(query)], dtype='float32')
+    distances, indices = index.search(query_embedding, min(top_k, len(knowledge_chunks)))
+    return [knowledge_chunks[i] for i in indices[0] if 0 <= i < len(knowledge_chunks)]
 
 # Save interaction in knowledge
 def save_interaction(prompt, response, confidence, category, sentiment, embedding):
@@ -92,7 +99,7 @@ def save_interaction(prompt, response, confidence, category, sentiment, embeddin
         "category": category,
         "usage_count": 0,
         "sentiment": sentiment,
-        "embedding": None  # Disabilitato per RAM bassa
+        "embedding": json.dumps(embedding.tolist()) if embedding is not None else None
     }
     try:
         supabase.table("knowledge").insert(data).execute()
@@ -604,7 +611,7 @@ def upload_file():
                 "prompt": f"PDF: {filename}",
                 "response": json.dumps(chunks),
                 "category": "pdf",
-                "embedding": None  # No embedding per RAM bassa
+                "embedding": None
             }
             supabase.table("knowledge").insert(data).execute()
         return jsonify({"message": "Analizzato e indicizzato!"})
@@ -630,4 +637,4 @@ def get_tasks():
         return jsonify([])
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host=os.getenv("FOCUSIA_HOST", "127.0.0.1"), port=int(os.getenv("FOCUSIA_PORT", "5000")))
